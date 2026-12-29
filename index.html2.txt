@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'">
+<title>Earn With MB</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f1f5f9;
+    color: #172033;
+}
+
+header {
+    background: #102b50;
+    color: white;
+    padding: 20px;
+    text-align: center;
+}
+
+header h1 {
+    margin: 0;
+    color: #35d6a0;
+}
+
+.container {
+    max-width: 720px;
+    margin: 18px auto;
+    padding: 0 15px 15px;
+}
+
+.ad-slot-wrapper {
+    background: #ffffff;
+    border: 1px solid #dbe2ea;
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin: 14px 0;
+    text-align: center;
+}
+
+.ad-label {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    color: #64748b;
+    margin-bottom: 8px;
+}
+
+.ad-banner-box {
+    min-height: 90px;
+    max-width: 728px;
+    margin: 0 auto;
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    font-size: 13px;
+    color: #475569;
+}
+
+.ad-rect-box {
+    min-height: 220px;
+    max-width: 420px;
+    margin: 0 auto;
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px;
+    font-size: 13px;
+    color: #475569;
+}
+
+@media (max-width: 520px) {
+    .ad-banner-box {
+        min-height: 60px;
+    }
+}
+
+.card {
+    background: white;
+    padding: 20px;
+    border-radius: 14px;
+    margin-bottom: 16px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.07);
+}
+
+h2, h3 {
+    margin-top: 0;
+    color: #102b50;
+}
+
+.balance {
+    background: #102b50;
+    color: white;
+    text-align: center;
+    padding: 24px;
+    border-radius: 14px;
+}
+
+.balance h1 {
+    font-size: 38px;
+    margin: 8px;
+    color: #35d6a0;
+}
+
+button {
+    background: #087f5b;
+    color: white;
+    border: 0;
+    padding: 11px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    margin-top: 8px;
+}
+
+button:hover {
+    opacity: 0.92;
+}
+
+button:disabled {
+    background: #999;
+    cursor: not-allowed;
+}
+
+.btn-secondary {
+    background: #334155;
+}
+
+.btn-google {
+    background: #1d4ed8;
+    width: 100%;
+}
+
+.btn-danger {
+    background: #c0392b;
+}
+
+.btn-admin-small {
+    background: transparent;
+    color: #475569;
+    border: 1px solid #cbd5e1;
+    padding: 6px 10px;
+    font-size: 12px;
+    margin-top: 14px;
+}
+
+input, select {
+    width: 100%;
+    padding: 12px;
+    margin: 7px 0;
+    border: 1px solid #ccd5df;
+    border-radius: 8px;
+    font-size: 15px;
+}
+
+small {
+    color: #64748b;
+}
+
+.tab-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.tab-row button {
+    flex: 1;
+    margin-top: 0;
+}
+
+.msg-box, .user-box {
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 10px;
+    font-size: 14px;
+}
+
+.badge {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    background: #fef3c7;
+    color: #92400e;
+    font-weight: bold;
+}
+
+.notice-banner {
+    display: none;
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    color: #065f46;
+    padding: 10px 14px;
+    border-radius: 10px;
+    margin-bottom: 14px;
+    font-size: 14px;
+}
+
+.notice-banner.error {
+    background: #fef2f2;
+    border-color: #fecaca;
+    color: #991b1b;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    color: #64748b;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>Earn With MB</h1>
+    <p>Watch Ads • Earn Points • Get Rewards</p>
+</header>
+
+<div class="container">
+
+    <div id="statusBanner" class="notice-banner" role="alert"></div>
+
+    <div class="ad-slot-wrapper">
+        <span class="ad-label">Advertisement</span>
+        <div class="ad-banner-box" id="topAdSlot">
+            Top Banner Ad Slot (728x90 / Responsive)
+        </div>
+    </div>
+
+    <div class="card" id="authScreen">
+        <div class="tab-row">
+            <button type="button" id="tabSignupBtn" onclick="switchAuthTab('signup')">Sign Up</button>
+            <button type="button" id="tabLoginBtn" class="btn-secondary" onclick="switchAuthTab('login')">Login</button>
+        </div>
+        <div id="signupBox">
+            <h2>Create Account</h2>
+            <input id="regName" maxlength="80" autocomplete="name" placeholder="Enter your full name">
+            <input id="regEmail" type="email" maxlength="120" autocomplete="email" placeholder="Enter your email">
+            <input id="regPhone" type="tel" maxlength="20" placeholder="Enter mobile number (e.g. 03001234567)">
+            <input id="regPass" type="password" maxlength="72" autocomplete="new-password" placeholder="Create password (min 8 characters)">
+            <button type="button" onclick="signupUser()">Sign Up & Get 100 Points</button>
+        </div>
+        <div id="loginBox" style="display: none;">
+            <h2>User Login</h2>
+            <input id="loginEmail" type="email" maxlength="120" autocomplete="email" placeholder="Email">
+            <input id="loginPass" type="password" maxlength="72" autocomplete="current-password" placeholder="Enter password">
+            <button type="button" onclick="loginUser()">Login</button>
+            <button type="button" class="btn-secondary" onclick="forgotPassword()">Forgot Password</button>
+        </div>
+        <hr style="margin: 18px 0; border: 0; border-top: 1px solid #e2e8f0;">
+        <button type="button" class="btn-google" onclick="googleLogin()">Continue with Google</button>
+        <div style="text-align: right;">
+            <button type="button" class="btn-admin-small" onclick="showAdminLogin(true)">Admin Login</button>
+        </div>
+    </div>
+
+    <div class="card" id="adminLoginCard" style="display: none;">
+        <h2>Admin Login</h2>
+        <input id="adminName" maxlength="60" autocomplete="username" placeholder="Admin Username">
+        <input id="adminPass" type="password" maxlength="72" autocomplete="current-password" placeholder="Admin Password">
+        <button type="button" onclick="loginAdmin()">Login to Admin Panel</button>
+        <button type="button" class="btn-secondary" onclick="showAdminLogin(false)">Back</button>
+    </div>
+
+    <div class="card" id="resetCard" style="display: none;">
+        <h2>New Password</h2>
+        <input id="newPass" type="password" maxlength="72" autocomplete="new-password" placeholder="New password (min 8 characters)">
+        <button type="button" onclick="saveNewPassword()">Save Password</button>
+    </div>
+
+    <div id="userApp" style="display: none;">
+        <div class="balance">
+            <p>Your Total Balance</p>
+            <h1><span id="pointsDisplay">0</span> Points</h1>
+            <p>10 Points = Rs. 0.30</p>
+        </div>
+
+        <div class="ad-slot-wrapper" id="adWatchArea">
+            <span class="ad-label">Advertisement</span>
+            <div class="ad-rect-box" id="midAdSlot">
+                <div id="adPlaceholderContent">Ad Slot (300x250 / Responsive)</div>
+                <h3 id="adTimer">30 seconds remaining</h3>
+                <button type="button" id="watchAdBtn" onclick="watch30SecAd()">Play & Watch 30s Ad (+10 Points)</button>
+                <small id="adStatusNote">Ad play aur 30s mukammal hone par hi +10 points credit honge.</small>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Share Earn With MB</h2>
+            <p>Share our app with your friends.</p>
+            <button type="button" onclick="shareApp()">Share App (+200 Points, one time)</button>
+        </div>
+
+        <div class="card">
+            <h2>Withdraw Money</h2>
+            <p>Minimum withdrawal: 1000 points (Rs. 30). Withdraw karne par points deduct honge aur admin panel mein message jayega.</p>
+            <input id="withdrawPointsInput" type="number" min="1000" step="1" placeholder="Enter points to withdraw">
+            <select id="withdrawMethod">
+                <option value="JazzCash">JazzCash</option>
+                <option value="Easypaisa">Easypaisa</option>
+            </select>
+            <input id="withdrawAccount" maxlength="20" placeholder="Your JazzCash / Easypaisa number (e.g. 03001234567)">
+            <button type="button" onclick="requestWithdraw()">Submit Withdrawal Request</button>
+        </div>
+
+        <div class="card">
+            <h2>Account Details</h2>
+            <p><strong>Name:</strong> <span id="accName"></span></p>
+            <p><strong>Email:</strong> <span id="accEmail"></span></p>
+            <p><strong>Phone:</strong> <span id="accPhone"></span></p>
+            <p><strong>Login Type:</strong> <span id="accProvider"></span></p>
+            <button type="button" class="btn-danger" onclick="logoutUser()">Logout</button>
+        </div>
+    </div>
+
+    <div class="card" id="adminPanel" style="display: none;">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
+            <h2 style="margin: 0;">Admin Panel</h2>
+            <button type="button" class="btn-danger" style="margin-top: 0;" onclick="logoutUser()">Admin Logout</button>
+        </div>
+
+        <hr style="margin: 16px 0; border: 0; border-top: 1px solid #e2e8f0;">
+        <h3>Withdrawal Messages & Requests</h3>
+        <div id="adminMessagesList"></div>
+
+        <hr style="margin: 18px 0; border: 0; border-top: 1px solid #e2e8f0;">
+        <h3>Registered Users</h3>
+        <div id="adminUsersList"></div>
+    </div>
+
+</div>
+
+<footer>
+    © 2026 Earn With MB
+</footer>
+
+<script>
+const SUPABASE_URL = "YOUR_PROJECT_URL";
+const SUPABASE_KEY = "YOUR_PUBLISHABLE_OR_ANON_KEY";
+const DEMO = false;
+
+const hasConfig =
+    SUPABASE_URL &&
+    SUPABASE_KEY &&
+    !SUPABASE_URL.includes("YOUR_PROJECT_URL") &&
+    !SUPABASE_KEY.includes("YOUR_PUBLISHABLE_OR_ANON_KEY");
+
+const sb = !DEMO && hasConfig && window.supabase
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+    : null;
+
+let profile = null;
+let isAdmin = false;
+let recovering = false;
+let adminForm = false;
+let withdrawing = false;
+const AD_LINK = "https://uplcm.com/4/12596935";
+let ad = { playing: false, intervalId: null };
+
+const $ = id => document.getElementById(id);
+const value = id => $(id).value.trim();
+
+function escapeHtml(v) {
+    const map = {
+        "&": "&",
+        "<": "<",
+        ">": ">",
+        '"': """,
+        "'": "'"
+    };
+    return String(v ?? "").replace(/[&<>"']/g, c => map[c]);
+}
+
+function showNotice(message, isError = false) {
+    const banner = $("statusBanner");
+    banner.textContent = message;
+    banner.className = isError ? "notice-banner error" : "notice-banner";
+    banner.style.display = "block";
+}
+
+function clearNotice() {
+    $("statusBanner").style.display = "none";
+}
+
+function ready() {
+    if (!sb) {
+        showNotice("Real Supabase abhi configure nahi hua. SUPABASE_URL aur SUPABASE_KEY darj karein.", true);
+    }
+    return Boolean(sb);
+}
+
+function normalizePhone(phone) {
+    const digits = String(phone || "").replace(/\D/g, "");
+    if (/^03\d{9}$/.test(digits)) return "92" + digits.slice(1);
+    if (/^923\d{9}$/.test(digits)) return digits;
+    return null;
+}
+
+function isValidPkPhone(phone) {
+    return normalizePhone(phone) !== null;
+}
+
+function switchAuthTab(tab) {
+    clearNotice();
+    const signup = tab === "signup";
+    $("signupBox").style.display = signup ? "block" : "none";
+    $("loginBox").style.display = signup ? "none" : "block";
+    $("tabSignupBtn").className = signup ? "" : "btn-secondary";
+    $("tabLoginBtn").className = signup ? "btn-secondary" : "";
+}
+
+async function signupUser() {
+    clearNotice();
+    if (!ready()) return;
+    const name = value("regName");
+    const email = value("regEmail").toLowerCase();
+    const phone = normalizePhone(value("regPhone"));
+    const password = $("regPass").value;
+
+    if (name.length < 2) return showNotice("Poora naam likhein.", true);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return showNotice("Valid email likhein.", true);
+    if (!phone) return showNotice("Valid mobile number likhein (e.g. 03001234567).", true);
+    if (password.length < 8) return showNotice("Password kam az kam 8 characters ka ho.", true);
+
+    const { error } = await sb.auth.signUp({
+        email,
+        password,
+        options: {
+            data: { name, phone },
+            emailRedirectTo: location.origin + location.pathname
+        }
+    });
+    if (error) return showNotice(error.message || "Sign up nahi hua. Details check karein.", true);
+    $("regPass").value = "";
+    showNotice("Apni email check karein aur confirmation link par click karein.");
+}
+
+function showAdminLogin(open) {
+    clearNotice();
+    adminForm = open;
+    renderScreen();
+}
+
+async function loginAdmin() {
+    clearNotice();
+    if (!ready()) return;
+    const rawUser = value("adminName").toLowerCase();
+    const email = rawUser.includes("@") ? rawUser : `${rawUser}@earnwithmb.invalid`;
+
+    const { error } = await sb.auth.signInWithPassword({
+        email,
+        password: $("adminPass").value
+    });
+    $("adminPass").value = "";
+    if (error) return showNotice("Admin login ghalat hai.", true);
+
+    const { data, error: adminErr } = await sb.rpc("is_admin");
+    if (adminErr || data !== true) {
+        await sb.auth.signOut();
+        return showNotice("Ye account admin nahi hai.", true);
+    }
+
+    adminForm = false;
+    $("adminName").value = "";
+    await refresh();
+}
+
+async function loginUser() {
+    clearNotice();
+    if (!ready()) return;
+    const { error } = await sb.auth.signInWithPassword({
+        email: value("loginEmail").toLowerCase(),
+        password: $("loginPass").value
+    });
+    if (error) return showNotice(error.message || "Login nahi hua. Email/password check karein.", true);
+    $("loginPass").value = "";
+}
+
+async function googleLogin() {
+    if (!ready()) return;
+    const { error } = await sb.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: location.origin + location.pathname }
+    });
+    if (error) showNotice(error.message, true);
+}
+
+async function forgotPassword() {
+    if (!ready()) return;
+    const email = value("loginEmail").toLowerCase();
+    if (!email) return showNotice("Pehle apni email likhein.", true);
+    const { error } = await sb.auth.resetPasswordForEmail(email, {
+        redirectTo: location.origin + location.pathname
+    });
+    if (error) return showNotice(error.message || "Abhi email nahi bheji ja saki.", true);
+    showNotice("Agar account maujood hai to reset link email kar diya gaya hai.");
+}
+
+async function saveNewPassword() {
+    if (!ready()) return;
+    const password = $("newPass").value;
+    if (password.length < 8) return showNotice("Password kam az kam 8 characters ka ho.", true);
+    const { error } = await sb.auth.updateUser({ password });
+    if (error) return showNotice(error.message, true);
+    $("newPass").value = "";
+    recovering = false;
+    await refresh();
+    showNotice("Password badal gaya.");
+}
+
+async function logoutUser() {
+    stopAd();
+    if (sb) await sb.auth.signOut();
+    clearNotice();
+}
+
+async function refresh() {
+    profile = null;
+    isAdmin = false;
+    if (!sb) {
+        await renderScreen();
+        return;
+    }
+
+    const { data: { session } } = await sb.auth.getSession();
+    if (session) {
+        const [me, admin] = await Promise.all([
+            sb.from("profiles").select("*").eq("id", session.user.id).single(),
+            sb.rpc("is_admin")
+        ]);
+        if (me.error) {
+            showNotice("Account load nahi hua. Page reload karein.", true);
+        } else if (me.data) {
+            profile = {
+                ...me.data,
+                provider: me.data.provider || session.user.app_metadata?.provider || "email"
+            };
+        }
+        isAdmin = admin.data === true;
+    }
+    await renderScreen();
+}
+
+async function renderScreen() {
+    const screen = recovering
+        ? "resetCard"
+        : isAdmin
+            ? "adminPanel"
+            : profile
+                ? "userApp"
+                : adminForm
+                    ? "adminLoginCard"
+                    : "authScreen";
+
+    ["authScreen", "adminLoginCard", "resetCard", "userApp", "adminPanel"].forEach(id => {
+        $(id).style.display = id === screen ? "block" : "none";
+    });
+
+    if (screen === "userApp" && profile) {
+        $("pointsDisplay").textContent = profile.points ?? 0;
+        $("accName").textContent = profile.name || "User";
+        $("accEmail").textContent = profile.email || "";
+        $("accPhone").textContent = profile.phone || "Not provided";
+        $("accProvider").textContent = profile.provider || "email";
+    }
+    if (screen === "adminPanel") {
+        await renderAdminData();
+    }
+}
+
+async function renderAdminData() {
+    if (!ready()) return;
+    const [reqs, users] = await Promise.all([
+        sb.from("withdrawals").select("*, profiles(name, email, phone)").order("created_at", { ascending: false }),
+        sb.from("profiles").select("*").order("created_at", { ascending: false })
+    ]);
+    if (reqs.error || users.error) return showNotice("Admin data load nahi hua.", true);
+
+    const reqRows = reqs.data || [];
+    const userRows = users.data || [];
+
+    $("adminMessagesList").innerHTML = reqRows.map(w => `
+        <div class="msg-box">
+            <div><span class="badge">${escapeHtml(w.status)}</span> <small>${escapeHtml(new Date(w.created_at).toLocaleString())}</small></div>
+            <p><strong>${escapeHtml(w.profiles?.name)}</strong> (${escapeHtml(w.profiles?.email)} / ${escapeHtml(w.profiles?.phone || "N/A")}):
+               ${escapeHtml(w.points)} points (Rs. ${escapeHtml(w.amount_pkr)}) via ${escapeHtml(w.method)} ${escapeHtml(w.account)}</p>
+            <button type="button" ${w.status !== "Pending" ? "disabled" : ""} onclick="markRequestStatus('${escapeHtml(w.id)}', 'Approved')">Approve</button>
+            <button type="button" class="btn-danger" ${w.status !== "Pending" ? "disabled" : ""} onclick="markRequestStatus('${escapeHtml(w.id)}', 'Rejected')">Reject & Refund</button>
+        </div>`).join("") || "<p><small>Abhi koi withdrawal request nahi.</small></p>";
+
+    $("adminUsersList").innerHTML = userRows.map(u => `
+        <div class="user-box">
+            <p><strong>Name:</strong> ${escapeHtml(u.name)} | <strong>Points:</strong> ${escapeHtml(u.points)}</p>
+            <p><strong>Email:</strong> ${escapeHtml(u.email)} | <strong>Phone:</strong> ${escapeHtml(u.phone || "N/A")} | <strong>Provider:</strong> ${escapeHtml(u.provider || "email")}</p>
+        </div>`).join("") || "<p><small>Abhi koi user nahi.</small></p>";
+}
+
+async function markRequestStatus(id, status) {
+    if (!ready()) return;
+    const { error } = await sb.rpc("review_withdrawal", { p_id: id, p_status: status });
+    if (error) showNotice("Status update error: " + error.message, true);
+    else showNotice(`Request marked as ${status}.`);
+    await renderAdminData();
+}
+
+function stopAd(note) {
+    clearInterval(ad.intervalId);
+    ad.playing = false;
+    $("watchAdBtn").disabled = false;
+    $("adTimer").textContent = "30 seconds remaining";
+    $("adStatusNote").textContent = note || "Ad play aur 30s mukammal hone par hi +10 points credit honge.";
+}
+
+async function watch30SecAd() {
+    if (!profile || ad.playing || !ready()) return;
+    ad.playing = true;
+    $("watchAdBtn").disabled = true;
+
+    const opened = window.open(AD_LINK, "_blank", "noopener");
+    if (!opened) {
+        ad.playing = false;
+        $("watchAdBtn").disabled = false;
+        return showNotice("Popup block ho gaya hai. Browser mein popups allow karein.", true);
+    }
+
+    const { error } = await sb.rpc("start_ad");
+    if (error) return stopAd(error.message);
+
+    const endsAt = Date.now() + 30500;
+    $("adStatusNote").textContent = "Ad naye tab mein khuli hai. 30s baad yahan wapas aayein.";
+
+    ad.intervalId = setInterval(async () => {
+        const left = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
+        $("adTimer").textContent = left + " seconds remaining";
+        if (left > 0) return;
+
+        clearInterval(ad.intervalId);
+        const { error: claimErr } = await sb.rpc("claim_ad");
+        stopAd(claimErr ? claimErr.message : "10 points credit ho gaye.");
+        await refresh();
+    }, 1000);
+}
+
+async function shareApp() {
+    if (!profile || !ready()) return;
+    if (!navigator.share) return showNotice("Is browser mein share support nahi hai.", true);
+
+    try {
+        await navigator.share({
+            title: "Earn With MB",
+            text: "Join Earn With MB!",
+            url: location.origin + location.pathname
+        });
+    } catch {
+        return;
+    }
+
+    const { error } = await sb.rpc("claim_share_bonus");
+    if (error) return showNotice(error.message, true);
+    await refresh();
+    showNotice("200 points add ho gaye!");
+}
+
+async function requestWithdraw() {
+    clearNotice();
+    if (!profile || withdrawing || !ready()) return;
+
+    const points = Number(value("withdrawPointsInput"));
+    const method = $("withdrawMethod").value;
+    const normAccount = normalizePhone(value("withdrawAccount"));
+
+    if (!Number.isInteger(points) || points < 1000) {
+        return showNotice("Minimum withdrawal 1000 points hai.", true);
+    }
+    if (points > profile.points) {
+        return showNotice("Aapke account mein itne points nahi hain.", true);
+    }
+    if (!["JazzCash", "Easypaisa"].includes(method)) {
+        return showNotice("Valid method (JazzCash ya Easypaisa) chunein.", true);
+    }
+    if (!normAccount) {
+        return showNotice("Valid JazzCash ya Easypaisa number likhein (e.g. 03001234567).", true);
+    }
+
+    withdrawing = true;
+    try {
+        const { error } = await sb.rpc("request_withdrawal", {
+            p_points: points,
+            p_method: method,
+            p_account: normAccount
+        });
+        if (error) {
+            return showNotice(error.message || "Withdrawal request submit nahi ho saki.", true);
+        }
+
+        $("withdrawPointsInput").value = "";
+        $("withdrawAccount").value = "";
+        await refresh();
+        showNotice(`${points} points ki withdrawal request submit ho gayi hai.`);
+    } finally {
+        withdrawing = false;
+    }
+}
+
+(function init() {
+    if (!sb) {
+        showNotice("Real Supabase abhi set nahi hai. SUPABASE_URL aur SUPABASE_KEY fill karein.", true);
+        renderScreen();
+        return;
+    }
+
+    sb.auth.onAuthStateChange(async (event) => {
+        if (event === "PASSWORD_RECOVERY") {
+            recovering = true;
+            await renderScreen();
+            return;
+        }
+        await refresh();
+    });
+
+    refresh();
+})();
+</script>
+
+</body>
+</html>
+```[cite: 1]
+
